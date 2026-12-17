@@ -1,0 +1,44 @@
+INSERT INTO accounts (id, email, password_hash, full_name, role, email_confirmed, is_blocked) VALUES
+('00000000-0000-4000-8000-000000000001', 'admin@beautyshop.example', '$2b$12$LQv3c1yqBWVHxkd0LHAkCOYz6TtxMQJqhN8/LewdBPj4J/HS.iK8i', 'Петров Пётр Петрович', 'ADMIN', TRUE, FALSE),
+('00000000-0000-4000-8000-000000000002', 'manager@beautyshop.example', '$2b$12$LQv3c1yqBWVHxkd0LHAkCOYz6TtxMQJqhN8/LewdBPj4J/HS.iK8i', 'Сидорова Мария Сергеевна', 'MANAGER', TRUE, FALSE),
+('00000000-0000-4000-8000-000000000003', 'user@beautyshop.example', '$2b$12$LQv3c1yqBWVHxkd0LHAkCOYz6TtxMQJqhN8/LewdBPj4J/HS.iK8i', 'Иванова Анна Сергеевна', 'USER', TRUE, FALSE),
+('00000000-0000-4000-8000-000000000004', 'new@beautyshop.example', '$2b$12$LQv3c1yqBWVHxkd0LHAkCOYz6TtxMQJqhN8/LewdBPj4J/HS.iK8i', 'Новиков Павел Андреевич', 'USER', FALSE, FALSE);
+
+INSERT INTO categories (id, name) VALUES
+('00000000-0000-4000-8000-000000000501', 'Уход за лицом'),
+('00000000-0000-4000-8000-000000000502', 'Макияж губ');
+
+INSERT INTO brands (id, name) VALUES
+('00000000-0000-4000-8000-000000000601', 'BeautyLine');
+
+INSERT INTO products (id, category_id, brand_id, sku, name, description, ingredients, size, shade, price, status) VALUES
+('00000000-0000-4000-8000-000000000101', '00000000-0000-4000-8000-000000000501', '00000000-0000-4000-8000-000000000601', 'CREAM-001', 'Увлажняющий крем', 'Крем для лица', 'Aqua, Glycerin', '50 мл', NULL, 19.90, 'ON_SALE'),
+('00000000-0000-4000-8000-000000000102', '00000000-0000-4000-8000-000000000502', '00000000-0000-4000-8000-000000000601', 'LIP-001', 'Помада матовая', 'Стойкая помада', 'Wax, Pigment', '3.5 г', 'красный', 12.00, 'PAUSED');
+
+INSERT INTO product_batches (id, product_id, batch_number, expiry_date, stock_qty, reserved_qty) VALUES
+('00000000-0000-4000-8000-000000000201', '00000000-0000-4000-8000-000000000101', 'B-2026-01', '2026-07-15', 3, 3),
+('00000000-0000-4000-8000-000000000202', '00000000-0000-4000-8000-000000000101', 'B-2026-02', '2026-10-01', 5, 1),
+('00000000-0000-4000-8000-000000000203', '00000000-0000-4000-8000-000000000102', 'B-2026-03', '2026-09-01', 6, 0);
+
+INSERT INTO invoices (id, number, document_date, type, counterparty, total_amount, status) VALUES
+('00000000-0000-4000-8000-000000000501', 'REC-2026-001', '2026-03-01', 'RECEIPT', 'ООО Косметик Поставка', 231.20, 'POSTED');
+
+INSERT INTO invoice_items (id, invoice_id, batch_id, quantity, unit_price) VALUES
+('00000000-0000-4000-8000-000000000701', '00000000-0000-4000-8000-000000000501', '00000000-0000-4000-8000-000000000201', 3, 19.90),
+('00000000-0000-4000-8000-000000000702', '00000000-0000-4000-8000-000000000501', '00000000-0000-4000-8000-000000000202', 5, 19.90),
+('00000000-0000-4000-8000-000000000703', '00000000-0000-4000-8000-000000000501', '00000000-0000-4000-8000-000000000203', 6, 12.00);
+
+INSERT INTO stock_movements (invoice_item_id, type, quantity) VALUES
+('00000000-0000-4000-8000-000000000701', 'RECEIPT', 3),
+('00000000-0000-4000-8000-000000000702', 'RECEIPT', 5),
+('00000000-0000-4000-8000-000000000703', 'RECEIPT', 6);
+
+INSERT INTO orders (id, account_id, product_id, invoice_id, quantity, unit_price, status) VALUES
+('00000000-0000-4000-8000-000000000301', '00000000-0000-4000-8000-000000000003', '00000000-0000-4000-8000-000000000101', NULL, 4, 19.90, 'NEW');
+
+INSERT INTO order_reservations (order_id, batch_id, quantity) VALUES
+('00000000-0000-4000-8000-000000000301', '00000000-0000-4000-8000-000000000201', 3),
+('00000000-0000-4000-8000-000000000301', '00000000-0000-4000-8000-000000000202', 1);
+
+INSERT INTO transactions (id, order_id, account_id, type, amount, status, comment) VALUES
+('00000000-0000-4000-8000-000000000401', '00000000-0000-4000-8000-000000000301', '00000000-0000-4000-8000-000000000003', 'CHARGE', 79.60, 'CREATED', 'Начисление за заказ');
