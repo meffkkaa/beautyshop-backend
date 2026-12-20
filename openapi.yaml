@@ -1,6 +1,6 @@
 openapi: 3.1.0
 info:
-  title: BeautyShop REST API
+  title: BeautyShop API
   description: Информационная система магазина косметики BeautyShop
   version: 1.0.0
 paths:
@@ -14,7 +14,7 @@ paths:
         content:
           application/json:
             schema:
-              $ref: '#/components/schemas/RegisterIn'
+              $ref: '#/components/schemas/RegisterRequest'
         required: true
       responses:
         '201':
@@ -38,7 +38,7 @@ paths:
         content:
           application/json:
             schema:
-              $ref: '#/components/schemas/ConfirmIn'
+              $ref: '#/components/schemas/ConfirmEmailRequest'
         required: true
       responses:
         '200':
@@ -62,7 +62,55 @@ paths:
         content:
           application/json:
             schema:
-              $ref: '#/components/schemas/LoginIn'
+              $ref: '#/components/schemas/LoginRequest'
+        required: true
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema: {}
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+  /api/v1/auth/password-reset/request:
+    post:
+      tags:
+      - Auth
+      summary: Request Password Reset
+      operationId: request_password_reset_api_v1_auth_password_reset_request_post
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PasswordResetRequestBody'
+        required: true
+      responses:
+        '202':
+          description: Successful Response
+          content:
+            application/json:
+              schema: {}
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+  /api/v1/auth/password-reset:
+    post:
+      tags:
+      - Auth
+      summary: Reset Password
+      operationId: reset_password_api_v1_auth_password_reset_post
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PasswordResetConfirmBody'
         required: true
       responses:
         '200':
@@ -92,25 +140,38 @@ paths:
     get:
       tags:
       - Account
-      summary: Get Me
-      operationId: get_me_api_v1_account_get
+      summary: Get My Account
+      operationId: get_my_account_api_v1_account_get
       responses:
         '200':
           description: Successful Response
           content:
             application/json:
               schema: {}
-    patch:
+  /api/v1/categories:
+    get:
       tags:
-      - Account
-      summary: Patch Me
-      operationId: patch_me_api_v1_account_patch
-      requestBody:
-        content:
-          application/json:
-            schema:
-              $ref: '#/components/schemas/AccountPatchIn'
-        required: true
+      - Directories
+      summary: List Categories
+      operationId: list_categories_api_v1_categories_get
+      parameters:
+      - name: limit
+        in: query
+        required: false
+        schema:
+          type: integer
+          maximum: 200
+          minimum: 1
+          default: 50
+          title: Limit
+      - name: offset
+        in: query
+        required: false
+        schema:
+          type: integer
+          minimum: 0
+          default: 0
+          title: Offset
       responses:
         '200':
           description: Successful Response
@@ -123,53 +184,118 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/HTTPValidationError'
-  /api/v1/categories:
-    get:
-      tags:
-      - Catalog
-      summary: List Cats
-      operationId: list_cats_api_v1_categories_get
-      responses:
-        '200':
-          description: Successful Response
-          content:
-            application/json:
-              schema: {}
   /api/v1/brands:
     get:
       tags:
-      - Catalog
+      - Directories
       summary: List Brands
       operationId: list_brands_api_v1_brands_get
+      parameters:
+      - name: limit
+        in: query
+        required: false
+        schema:
+          type: integer
+          maximum: 200
+          minimum: 1
+          default: 50
+          title: Limit
+      - name: offset
+        in: query
+        required: false
+        schema:
+          type: integer
+          minimum: 0
+          default: 0
+          title: Offset
       responses:
         '200':
           description: Successful Response
           content:
             application/json:
               schema: {}
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
   /api/v1/products:
     get:
       tags:
-      - Catalog
+      - Products
       summary: List Products
       operationId: list_products_api_v1_products_get
       parameters:
-      - name: category_id
+      - name: categoryId
+        in: query
+        required: false
+        schema:
+          anyOf:
+          - type: string
+            format: uuid
+          - type: 'null'
+          title: Categoryid
+      - name: brandId
+        in: query
+        required: false
+        schema:
+          anyOf:
+          - type: string
+            format: uuid
+          - type: 'null'
+          title: Brandid
+      - name: minPrice
         in: query
         required: false
         schema:
           anyOf:
           - type: string
           - type: 'null'
-          title: Category Id
-      - name: brand_id
+          title: Minprice
+      - name: maxPrice
         in: query
         required: false
         schema:
           anyOf:
           - type: string
           - type: 'null'
-          title: Brand Id
+          title: Maxprice
+      - name: available
+        in: query
+        required: false
+        schema:
+          anyOf:
+          - type: boolean
+          - type: 'null'
+          title: Available
+      - name: search
+        in: query
+        required: false
+        schema:
+          anyOf:
+          - type: string
+            minLength: 1
+            maxLength: 100
+          - type: 'null'
+          title: Search
+      - name: limit
+        in: query
+        required: false
+        schema:
+          type: integer
+          maximum: 200
+          minimum: 1
+          default: 50
+          title: Limit
+      - name: offset
+        in: query
+        required: false
+        schema:
+          type: integer
+          minimum: 0
+          default: 0
+          title: Offset
       responses:
         '200':
           description: Successful Response
@@ -184,7 +310,7 @@ paths:
                 $ref: '#/components/schemas/HTTPValidationError'
     post:
       tags:
-      - Catalog
+      - Products
       summary: Create Product
       operationId: create_product_api_v1_products_post
       requestBody:
@@ -192,7 +318,7 @@ paths:
         content:
           application/json:
             schema:
-              $ref: '#/components/schemas/ProductIn'
+              $ref: '#/components/schemas/ProductCreateRequest'
       responses:
         '201':
           description: Successful Response
@@ -205,19 +331,20 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/HTTPValidationError'
-  /api/v1/products/{pid}:
+  /api/v1/products/{product_id}:
     get:
       tags:
-      - Catalog
+      - Products
       summary: Get Product
-      operationId: get_product_api_v1_products__pid__get
+      operationId: get_product_api_v1_products__product_id__get
       parameters:
-      - name: pid
+      - name: product_id
         in: path
         required: true
         schema:
           type: string
-          title: Pid
+          format: uuid
+          title: Product Id
       responses:
         '200':
           description: Successful Response
@@ -232,22 +359,23 @@ paths:
                 $ref: '#/components/schemas/HTTPValidationError'
     patch:
       tags:
-      - Catalog
-      summary: Patch Product
-      operationId: patch_product_api_v1_products__pid__patch
+      - Products
+      summary: Update Product
+      operationId: update_product_api_v1_products__product_id__patch
       parameters:
-      - name: pid
+      - name: product_id
         in: path
         required: true
         schema:
           type: string
-          title: Pid
+          format: uuid
+          title: Product Id
       requestBody:
         required: true
         content:
           application/json:
             schema:
-              $ref: '#/components/schemas/ProductPatchIn'
+              $ref: '#/components/schemas/ProductUpdateRequest'
       responses:
         '200':
           description: Successful Response
@@ -260,19 +388,52 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/HTTPValidationError'
-  /api/v1/products/{pid}/batches:
-    get:
+  /api/v1/products/{product_id}/status:
+    patch:
       tags:
-      - Catalog
-      summary: List Batches
-      operationId: list_batches_api_v1_products__pid__batches_get
+      - Products
+      summary: Update Product Status
+      operationId: update_product_status_api_v1_products__product_id__status_patch
       parameters:
-      - name: pid
+      - name: product_id
         in: path
         required: true
         schema:
           type: string
-          title: Pid
+          format: uuid
+          title: Product Id
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ProductStatusUpdateRequest'
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema: {}
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+  /api/v1/products/{product_id}/batches:
+    get:
+      tags:
+      - Products
+      summary: Get Product Batches
+      operationId: get_product_batches_api_v1_products__product_id__batches_get
+      parameters:
+      - name: product_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+          title: Product Id
       responses:
         '200':
           description: Successful Response
@@ -286,28 +447,17 @@ paths:
               schema:
                 $ref: '#/components/schemas/HTTPValidationError'
   /api/v1/orders:
-    get:
-      tags:
-      - Orders
-      summary: List Orders
-      operationId: list_orders_api_v1_orders_get
-      responses:
-        '200':
-          description: Successful Response
-          content:
-            application/json:
-              schema: {}
     post:
       tags:
       - Orders
       summary: Create Order
       operationId: create_order_api_v1_orders_post
       requestBody:
+        required: true
         content:
           application/json:
             schema:
-              $ref: '#/components/schemas/OrderIn'
-        required: true
+              $ref: '#/components/schemas/OrderCreateRequest'
       responses:
         '201':
           description: Successful Response
@@ -320,19 +470,38 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/HTTPValidationError'
-  /api/v1/orders/{oid}/cancel:
-    post:
+    get:
       tags:
       - Orders
-      summary: Cancel Order
-      operationId: cancel_order_api_v1_orders__oid__cancel_post
+      summary: List Orders
+      operationId: list_orders_api_v1_orders_get
       parameters:
-      - name: oid
-        in: path
-        required: true
+      - name: status
+        in: query
+        required: false
         schema:
-          type: string
-          title: Oid
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Status
+      - name: from
+        in: query
+        required: false
+        schema:
+          anyOf:
+          - type: string
+            format: date-time
+          - type: 'null'
+          title: From
+      - name: to
+        in: query
+        required: false
+        schema:
+          anyOf:
+          - type: string
+            format: date-time
+          - type: 'null'
+          title: To
       responses:
         '200':
           description: Successful Response
@@ -345,19 +514,77 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/HTTPValidationError'
-  /api/v1/orders/{oid}/confirm:
+  /api/v1/orders/{order_id}:
+    patch:
+      tags:
+      - Orders
+      summary: Update Order
+      operationId: update_order_api_v1_orders__order_id__patch
+      parameters:
+      - name: order_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+          title: Order Id
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/OrderUpdateRequest'
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema: {}
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+    get:
+      tags:
+      - Orders
+      summary: Get Order
+      operationId: get_order_api_v1_orders__order_id__get
+      parameters:
+      - name: order_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+          title: Order Id
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema: {}
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+  /api/v1/orders/{order_id}/confirm:
     post:
       tags:
       - Orders
       summary: Confirm Order
-      operationId: confirm_order_api_v1_orders__oid__confirm_post
+      operationId: confirm_order_api_v1_orders__order_id__confirm_post
       parameters:
-      - name: oid
+      - name: order_id
         in: path
         required: true
         schema:
           type: string
-          title: Oid
+          format: uuid
+          title: Order Id
       responses:
         '200':
           description: Successful Response
@@ -370,19 +597,78 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/HTTPValidationError'
-  /api/v1/orders/{oid}/issue:
+  /api/v1/orders/{order_id}/issue:
     post:
       tags:
       - Orders
       summary: Issue Order
-      operationId: issue_order_api_v1_orders__oid__issue_post
+      operationId: issue_order_api_v1_orders__order_id__issue_post
       parameters:
-      - name: oid
+      - name: order_id
         in: path
         required: true
         schema:
           type: string
-          title: Oid
+          format: uuid
+          title: Order Id
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema: {}
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+  /api/v1/orders/{order_id}/reallocate:
+    post:
+      tags:
+      - Orders
+      summary: Reallocate Order
+      operationId: reallocate_order_api_v1_orders__order_id__reallocate_post
+      parameters:
+      - name: order_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+          title: Order Id
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema: {}
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+  /api/v1/orders/{order_id}/return:
+    post:
+      tags:
+      - Orders
+      summary: Return Order
+      operationId: return_order_api_v1_orders__order_id__return_post
+      parameters:
+      - name: order_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+          title: Order Id
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/OrderReturnRequest'
       responses:
         '200':
           description: Successful Response
@@ -399,33 +685,101 @@ paths:
     get:
       tags:
       - Transactions
-      summary: List Tx
-      operationId: list_tx_api_v1_transactions_get
+      summary: List Transactions
+      operationId: list_transactions_api_v1_transactions_get
+      parameters:
+      - name: type
+        in: query
+        required: false
+        schema:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Type
+      - name: status
+        in: query
+        required: false
+        schema:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Status
+      - name: from
+        in: query
+        required: false
+        schema:
+          anyOf:
+          - type: string
+            format: date-time
+          - type: 'null'
+          title: From
+      - name: to
+        in: query
+        required: false
+        schema:
+          anyOf:
+          - type: string
+            format: date-time
+          - type: 'null'
+          title: To
       responses:
         '200':
           description: Successful Response
           content:
             application/json:
               schema: {}
-  /api/v1/orders/{oid}/transactions:
-    post:
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+  /api/v1/transactions/{tx_id}:
+    get:
       tags:
       - Transactions
-      summary: Create Tx
-      operationId: create_tx_api_v1_orders__oid__transactions_post
+      summary: Get Transaction
+      operationId: get_transaction_api_v1_transactions__tx_id__get
       parameters:
-      - name: oid
+      - name: tx_id
         in: path
         required: true
         schema:
           type: string
-          title: Oid
+          format: uuid
+          title: Tx Id
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema: {}
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+  /api/v1/orders/{order_id}/transactions:
+    post:
+      tags:
+      - Transactions
+      summary: Create Transaction
+      operationId: create_transaction_api_v1_orders__order_id__transactions_post
+      parameters:
+      - name: order_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+          title: Order Id
       requestBody:
         required: true
         content:
           application/json:
             schema:
-              $ref: '#/components/schemas/TxIn'
+              $ref: '#/components/schemas/TransactionCreateRequest'
       responses:
         '201':
           description: Successful Response
@@ -438,25 +792,26 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/HTTPValidationError'
-  /api/v1/transactions/{tid}/status:
+  /api/v1/transactions/{tx_id}/status:
     patch:
       tags:
       - Transactions
-      summary: Patch Tx
-      operationId: patch_tx_api_v1_transactions__tid__status_patch
+      summary: Update Transaction Status
+      operationId: update_transaction_status_api_v1_transactions__tx_id__status_patch
       parameters:
-      - name: tid
+      - name: tx_id
         in: path
         required: true
         schema:
           type: string
-          title: Tid
+          format: uuid
+          title: Tx Id
       requestBody:
         required: true
         content:
           application/json:
             schema:
-              $ref: '#/components/schemas/TxStatusIn'
+              $ref: '#/components/schemas/TransactionStatusUpdateRequest'
       responses:
         '200':
           description: Successful Response
@@ -481,25 +836,51 @@ paths:
           content:
             application/json:
               schema: {}
-  /api/v1/users/{uid}:
-    patch:
+  /api/v1/users/{user_id}:
+    get:
       tags:
       - Users
-      summary: Patch User
-      operationId: patch_user_api_v1_users__uid__patch
+      summary: Get User
+      operationId: get_user_api_v1_users__user_id__get
       parameters:
-      - name: uid
+      - name: user_id
         in: path
         required: true
         schema:
           type: string
-          title: Uid
+          format: uuid
+          title: User Id
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema: {}
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+    patch:
+      tags:
+      - Users
+      summary: Update User
+      operationId: update_user_api_v1_users__user_id__patch
+      parameters:
+      - name: user_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+          title: User Id
       requestBody:
         required: true
         content:
           application/json:
             schema:
-              $ref: '#/components/schemas/UserPatchIn'
+              $ref: '#/components/schemas/UserUpdateRequest'
       responses:
         '200':
           description: Successful Response
@@ -516,25 +897,74 @@ paths:
     get:
       tags:
       - Invoices
-      summary: List Inv
-      operationId: list_inv_api_v1_invoices_get
+      summary: List Invoices
+      operationId: list_invoices_api_v1_invoices_get
+      parameters:
+      - name: type
+        in: query
+        required: false
+        schema:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Type
+      - name: status
+        in: query
+        required: false
+        schema:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Status
+      - name: dateFrom
+        in: query
+        required: false
+        schema:
+          anyOf:
+          - type: string
+            format: date
+          - type: 'null'
+          title: Datefrom
+      - name: dateTo
+        in: query
+        required: false
+        schema:
+          anyOf:
+          - type: string
+            format: date
+          - type: 'null'
+          title: Dateto
+      - name: counterparty
+        in: query
+        required: false
+        schema:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Counterparty
       responses:
         '200':
           description: Successful Response
           content:
             application/json:
               schema: {}
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
     post:
       tags:
       - Invoices
-      summary: Create Inv
-      operationId: create_inv_api_v1_invoices_post
+      summary: Create Invoice
+      operationId: create_invoice_api_v1_invoices_post
       requestBody:
+        required: true
         content:
           application/json:
             schema:
-              $ref: '#/components/schemas/InvIn'
-        required: true
+              $ref: '#/components/schemas/InvoiceCreateRequest'
       responses:
         '201':
           description: Successful Response
@@ -547,19 +977,20 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/HTTPValidationError'
-  /api/v1/invoices/{iid}/post:
-    post:
+  /api/v1/invoices/{invoice_id}:
+    get:
       tags:
       - Invoices
-      summary: Post Inv
-      operationId: post_inv_api_v1_invoices__iid__post_post
+      summary: Get Invoice
+      operationId: get_invoice_api_v1_invoices__invoice_id__get
       parameters:
-      - name: iid
+      - name: invoice_id
         in: path
         required: true
         schema:
           type: string
-          title: Iid
+          format: uuid
+          title: Invoice Id
       responses:
         '200':
           description: Successful Response
@@ -576,41 +1007,63 @@ paths:
     get:
       tags:
       - Reports
-      summary: Rep Mov
-      operationId: rep_mov_api_v1_reports_stock_movements_get
+      summary: Report Stock Movements
+      operationId: report_stock_movements_api_v1_reports_stock_movements_get
+      parameters:
+      - name: dateFrom
+        in: query
+        required: true
+        schema:
+          type: string
+          format: date
+          title: Datefrom
+      - name: dateTo
+        in: query
+        required: true
+        schema:
+          type: string
+          format: date
+          title: Dateto
+      - name: productId
+        in: query
+        required: false
+        schema:
+          anyOf:
+          - type: string
+            format: uuid
+          - type: 'null'
+          title: Productid
       responses:
         '200':
           description: Successful Response
           content:
             application/json:
               schema: {}
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
 components:
   schemas:
-    AccountPatchIn:
-      properties:
-        full_name:
-          type: string
-          maxLength: 200
-          minLength: 1
-          title: Full Name
-      type: object
-      required:
-      - full_name
-      title: AccountPatchIn
-    ConfirmIn:
+    ConfirmEmailRequest:
       properties:
         email:
           type: string
+          maxLength: 320
           format: email
           title: Email
         code:
           type: string
+          pattern: ^\d{6}$
           title: Code
+      additionalProperties: false
       type: object
       required:
       - email
       - code
-      title: ConfirmIn
+      title: ConfirmEmailRequest
     HTTPValidationError:
       properties:
         detail:
@@ -620,95 +1073,191 @@ components:
           title: Detail
       type: object
       title: HTTPValidationError
-    InvIn:
+    InvoiceCreateRequest:
       properties:
         number:
           type: string
+          maxLength: 64
+          minLength: 1
           title: Number
-        document_date:
+        documentDate:
           type: string
           format: date
-          title: Document Date
+          title: Documentdate
         type:
           type: string
+          enum:
+          - RECEIPT
+          - EXPENSE
           title: Type
         counterparty:
           type: string
+          maxLength: 200
+          minLength: 1
           title: Counterparty
         items:
           items:
-            $ref: '#/components/schemas/InvItemIn'
+            $ref: '#/components/schemas/InvoiceItemInput'
           type: array
+          minItems: 1
           title: Items
+        orderIds:
+          anyOf:
+          - items:
+              type: string
+              format: uuid
+            type: array
+          - type: 'null'
+          title: Orderids
+      additionalProperties: false
       type: object
       required:
       - number
-      - document_date
+      - documentDate
       - type
       - counterparty
       - items
-      title: InvIn
-    InvItemIn:
+      title: InvoiceCreateRequest
+    InvoiceItemInput:
       properties:
-        batch_id:
+        productId:
           type: string
-          title: Batch Id
+          format: uuid
+          title: Productid
+        batchNumber:
+          type: string
+          maxLength: 64
+          minLength: 1
+          title: Batchnumber
+        expiryDate:
+          anyOf:
+          - type: string
+            format: date
+          - type: 'null'
+          title: Expirydate
         quantity:
           type: integer
           exclusiveMinimum: 0.0
           title: Quantity
-        unit_price:
-          type: number
-          minimum: 0.0
-          title: Unit Price
+        unitPrice:
+          type: string
+          title: Unitprice
+      additionalProperties: false
       type: object
       required:
-      - batch_id
+      - productId
+      - batchNumber
       - quantity
-      - unit_price
-      title: InvItemIn
-    LoginIn:
+      - unitPrice
+      title: InvoiceItemInput
+    LoginRequest:
       properties:
         email:
           type: string
+          maxLength: 320
           format: email
           title: Email
         password:
           type: string
+          maxLength: 128
+          minLength: 1
           title: Password
+      additionalProperties: false
       type: object
       required:
       - email
       - password
-      title: LoginIn
-    OrderIn:
+      title: LoginRequest
+    OrderCreateRequest:
       properties:
-        product_id:
+        productId:
           type: string
-          title: Product Id
+          format: uuid
+          title: Productid
         quantity:
           type: integer
           exclusiveMinimum: 0.0
           title: Quantity
+      additionalProperties: false
       type: object
       required:
-      - product_id
+      - productId
       - quantity
-      title: OrderIn
-    ProductIn:
+      title: OrderCreateRequest
+    OrderReturnRequest:
       properties:
-        category_id:
+        accepted:
+          type: boolean
+          title: Accepted
+      additionalProperties: false
+      type: object
+      required:
+      - accepted
+      title: OrderReturnRequest
+    OrderUpdateRequest:
+      properties:
+        quantity:
+          type: integer
+          exclusiveMinimum: 0.0
+          title: Quantity
+      additionalProperties: false
+      type: object
+      required:
+      - quantity
+      title: OrderUpdateRequest
+    PasswordResetConfirmBody:
+      properties:
+        email:
           type: string
-          title: Category Id
-        brand_id:
+          maxLength: 320
+          format: email
+          title: Email
+        code:
           type: string
-          title: Brand Id
+          pattern: ^\d{6}$
+          title: Code
+        newPassword:
+          type: string
+          title: Newpassword
+      additionalProperties: false
+      type: object
+      required:
+      - email
+      - code
+      - newPassword
+      title: PasswordResetConfirmBody
+    PasswordResetRequestBody:
+      properties:
+        email:
+          type: string
+          maxLength: 320
+          format: email
+          title: Email
+      additionalProperties: false
+      type: object
+      required:
+      - email
+      title: PasswordResetRequestBody
+    ProductCreateRequest:
+      properties:
         sku:
           type: string
+          maxLength: 64
+          minLength: 1
           title: Sku
         name:
           type: string
+          maxLength: 200
+          minLength: 1
           title: Name
+        categoryId:
+          type: string
+          format: uuid
+          title: Categoryid
+        brandId:
+          type: string
+          format: uuid
+          title: Brandid
         description:
           type: string
           title: Description
@@ -719,117 +1268,175 @@ components:
           default: ''
         size:
           type: string
+          maxLength: 64
+          minLength: 1
           title: Size
         shade:
           anyOf:
           - type: string
+            maxLength: 100
           - type: 'null'
           title: Shade
         price:
-          type: number
-          minimum: 0.0
-          title: Price
-        status:
           type: string
-          title: Status
-          default: ON_SALE
+          title: Price
+      additionalProperties: false
       type: object
       required:
-      - category_id
-      - brand_id
       - sku
       - name
+      - categoryId
+      - brandId
       - size
       - price
-      title: ProductIn
-    ProductPatchIn:
+      title: ProductCreateRequest
+    ProductStatusUpdateRequest:
       properties:
+        status:
+          type: string
+          enum:
+          - ON_SALE
+          - PAUSED
+          - DISCONTINUED
+          title: Status
+      additionalProperties: false
+      type: object
+      required:
+      - status
+      title: ProductStatusUpdateRequest
+    ProductUpdateRequest:
+      properties:
+        sku:
+          anyOf:
+          - type: string
+            maxLength: 64
+            minLength: 1
+          - type: 'null'
+          title: Sku
         name:
           anyOf:
           - type: string
+            maxLength: 200
+            minLength: 1
           - type: 'null'
           title: Name
+        categoryId:
+          anyOf:
+          - type: string
+            format: uuid
+          - type: 'null'
+          title: Categoryid
+        brandId:
+          anyOf:
+          - type: string
+            format: uuid
+          - type: 'null'
+          title: Brandid
         description:
           anyOf:
           - type: string
           - type: 'null'
           title: Description
-        price:
-          anyOf:
-          - type: number
-            minimum: 0.0
-          - type: 'null'
-          title: Price
-        status:
+        ingredients:
           anyOf:
           - type: string
           - type: 'null'
-          title: Status
+          title: Ingredients
+        size:
+          anyOf:
+          - type: string
+            maxLength: 64
+            minLength: 1
+          - type: 'null'
+          title: Size
+        shade:
+          anyOf:
+          - type: string
+            maxLength: 100
+          - type: 'null'
+          title: Shade
+        price:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Price
+      additionalProperties: false
       type: object
-      title: ProductPatchIn
-    RegisterIn:
+      title: ProductUpdateRequest
+    RegisterRequest:
       properties:
         email:
           type: string
+          maxLength: 320
           format: email
           title: Email
         password:
           type: string
-          minLength: 8
           title: Password
-        full_name:
+        fullName:
           type: string
           maxLength: 200
           minLength: 1
-          title: Full Name
+          title: Fullname
+      additionalProperties: false
       type: object
       required:
       - email
       - password
-      - full_name
-      title: RegisterIn
-    TxIn:
+      - fullName
+      title: RegisterRequest
+    TransactionCreateRequest:
       properties:
         type:
           type: string
+          enum:
+          - PAYMENT
+          - REFUND
           title: Type
         amount:
-          type: number
-          exclusiveMinimum: 0.0
+          type: string
           title: Amount
         comment:
           anyOf:
           - type: string
           - type: 'null'
           title: Comment
+      additionalProperties: false
       type: object
       required:
       - type
       - amount
-      title: TxIn
-    TxStatusIn:
+      title: TransactionCreateRequest
+    TransactionStatusUpdateRequest:
       properties:
         status:
           type: string
+          enum:
+          - POSTED
+          - CANCELLED
           title: Status
+      additionalProperties: false
       type: object
       required:
       - status
-      title: TxStatusIn
-    UserPatchIn:
+      title: TransactionStatusUpdateRequest
+    UserUpdateRequest:
       properties:
-        role:
+        fullName:
           anyOf:
           - type: string
+            maxLength: 200
+            minLength: 1
           - type: 'null'
-          title: Role
-        is_blocked:
+          title: Fullname
+        isBlocked:
           anyOf:
           - type: boolean
           - type: 'null'
-          title: Is Blocked
+          title: Isblocked
+      additionalProperties: false
       type: object
-      title: UserPatchIn
+      title: UserUpdateRequest
     ValidationError:
       properties:
         loc:
