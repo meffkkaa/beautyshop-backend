@@ -194,3 +194,23 @@ def test_16_full_order_payment_confirm_issue_flow(client: TestClient):
     res_issue = client.post(f"/api/v1/orders/{order_id}/issue", headers=admin_headers)
     assert res_issue.status_code == 200
     assert res_issue.json()["data"]["status"] == "ISSUED"
+def test_17_user_list_and_get_order_details(client: TestClient):
+    user_token = login_as(client, "user@beautyshop.example")
+    user_headers = {"Authorization": f"Bearer {user_token}"}
+
+    res_orders = client.get("/api/v1/orders", headers=user_headers)
+    assert res_orders.status_code == 200
+    orders = res_orders.json()["data"]
+    assert len(orders) >= 1
+
+    order_id = orders[0]["id"]
+    res_detail = client.get(f"/api/v1/orders/{order_id}", headers=user_headers)
+    assert res_detail.status_code == 200
+    assert res_detail.json()["data"]["id"] == order_id
+
+
+
+def test_18_product_not_found_404(client: TestClient):
+    res = client.get("/api/v1/products/00000000-0000-4000-8000-000000009999")
+    assert res.status_code == 404
+    assert res.json()["error"]["code"] == "NOT_FOUND"
