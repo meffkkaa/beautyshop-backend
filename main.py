@@ -30,7 +30,9 @@ async def lifespan(application: FastAPI):
 
 
 bearer_scheme = HTTPBearer(auto_error=False)
+bearer_scheme = HTTPBearer(auto_error=False)
 app = FastAPI(
+    dependencies=[Depends(bearer_scheme)],
     dependencies=[Depends(bearer_scheme)],
     title="BeautyShop API",
     version="1.0.0",
