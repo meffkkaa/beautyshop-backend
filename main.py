@@ -33,7 +33,6 @@ bearer_scheme = HTTPBearer(auto_error=False)
 bearer_scheme = HTTPBearer(auto_error=False)
 app = FastAPI(
     dependencies=[Depends(bearer_scheme)],
-    dependencies=[Depends(bearer_scheme)],
     title="BeautyShop API",
     version="1.0.0",
     description="Информационная система магазина косметики BeautyShop",
