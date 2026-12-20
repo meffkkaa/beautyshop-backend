@@ -1,7 +1,8 @@
 from __future__ import annotations
 
 from contextlib import asynccontextmanager
-from fastapi import FastAPI, Request
+from fastapi import Depends, FastAPI, Request
+from fastapi.security import HTTPBearer
 from fastapi.exceptions import RequestValidationError
 import yaml
 
@@ -28,7 +29,9 @@ async def lifespan(application: FastAPI):
     pool.close()
 
 
+bearer_scheme = HTTPBearer(auto_error=False)
 app = FastAPI(
+    dependencies=[Depends(bearer_scheme)],
     title="BeautyShop API",
     version="1.0.0",
     description="Информационная система магазина косметики BeautyShop",
