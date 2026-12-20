@@ -28,6 +28,8 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/HTTPValidationError'
+      security:
+      - HTTPBearer: []
   /api/v1/auth/confirm-email:
     post:
       tags:
@@ -52,6 +54,8 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/HTTPValidationError'
+      security:
+      - HTTPBearer: []
   /api/v1/auth/login:
     post:
       tags:
@@ -76,6 +80,8 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/HTTPValidationError'
+      security:
+      - HTTPBearer: []
   /api/v1/auth/password-reset/request:
     post:
       tags:
@@ -100,6 +106,8 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/HTTPValidationError'
+      security:
+      - HTTPBearer: []
   /api/v1/auth/password-reset:
     post:
       tags:
@@ -124,6 +132,8 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/HTTPValidationError'
+      security:
+      - HTTPBearer: []
   /api/v1/auth/logout:
     post:
       tags:
@@ -136,6 +146,8 @@ paths:
           content:
             application/json:
               schema: {}
+      security:
+      - HTTPBearer: []
   /api/v1/account:
     get:
       tags:
@@ -148,12 +160,16 @@ paths:
           content:
             application/json:
               schema: {}
+      security:
+      - HTTPBearer: []
   /api/v1/categories:
     get:
       tags:
       - Directories
       summary: List Categories
       operationId: list_categories_api_v1_categories_get
+      security:
+      - HTTPBearer: []
       parameters:
       - name: limit
         in: query
@@ -190,6 +206,8 @@ paths:
       - Directories
       summary: List Brands
       operationId: list_brands_api_v1_brands_get
+      security:
+      - HTTPBearer: []
       parameters:
       - name: limit
         in: query
@@ -226,6 +244,8 @@ paths:
       - Products
       summary: List Products
       operationId: list_products_api_v1_products_get
+      security:
+      - HTTPBearer: []
       parameters:
       - name: categoryId
         in: query
@@ -313,6 +333,8 @@ paths:
       - Products
       summary: Create Product
       operationId: create_product_api_v1_products_post
+      security:
+      - HTTPBearer: []
       requestBody:
         required: true
         content:
@@ -337,6 +359,8 @@ paths:
       - Products
       summary: Get Product
       operationId: get_product_api_v1_products__product_id__get
+      security:
+      - HTTPBearer: []
       parameters:
       - name: product_id
         in: path
@@ -362,6 +386,8 @@ paths:
       - Products
       summary: Update Product
       operationId: update_product_api_v1_products__product_id__patch
+      security:
+      - HTTPBearer: []
       parameters:
       - name: product_id
         in: path
@@ -394,6 +420,8 @@ paths:
       - Products
       summary: Update Product Status
       operationId: update_product_status_api_v1_products__product_id__status_patch
+      security:
+      - HTTPBearer: []
       parameters:
       - name: product_id
         in: path
@@ -426,6 +454,8 @@ paths:
       - Products
       summary: Get Product Batches
       operationId: get_product_batches_api_v1_products__product_id__batches_get
+      security:
+      - HTTPBearer: []
       parameters:
       - name: product_id
         in: path
@@ -452,6 +482,8 @@ paths:
       - Orders
       summary: Create Order
       operationId: create_order_api_v1_orders_post
+      security:
+      - HTTPBearer: []
       requestBody:
         required: true
         content:
@@ -475,6 +507,8 @@ paths:
       - Orders
       summary: List Orders
       operationId: list_orders_api_v1_orders_get
+      security:
+      - HTTPBearer: []
       parameters:
       - name: status
         in: query
@@ -520,6 +554,8 @@ paths:
       - Orders
       summary: Update Order
       operationId: update_order_api_v1_orders__order_id__patch
+      security:
+      - HTTPBearer: []
       parameters:
       - name: order_id
         in: path
@@ -551,6 +587,8 @@ paths:
       - Orders
       summary: Get Order
       operationId: get_order_api_v1_orders__order_id__get
+      security:
+      - HTTPBearer: []
       parameters:
       - name: order_id
         in: path
@@ -577,6 +615,8 @@ paths:
       - Orders
       summary: Confirm Order
       operationId: confirm_order_api_v1_orders__order_id__confirm_post
+      security:
+      - HTTPBearer: []
       parameters:
       - name: order_id
         in: path
@@ -603,6 +643,8 @@ paths:
       - Orders
       summary: Issue Order
       operationId: issue_order_api_v1_orders__order_id__issue_post
+      security:
+      - HTTPBearer: []
       parameters:
       - name: order_id
         in: path
@@ -629,6 +671,8 @@ paths:
       - Orders
       summary: Reallocate Order
       operationId: reallocate_order_api_v1_orders__order_id__reallocate_post
+      security:
+      - HTTPBearer: []
       parameters:
       - name: order_id
         in: path
@@ -655,6 +699,8 @@ paths:
       - Orders
       summary: Return Order
       operationId: return_order_api_v1_orders__order_id__return_post
+      security:
+      - HTTPBearer: []
       parameters:
       - name: order_id
         in: path
@@ -687,6 +733,8 @@ paths:
       - Transactions
       summary: List Transactions
       operationId: list_transactions_api_v1_transactions_get
+      security:
+      - HTTPBearer: []
       parameters:
       - name: type
         in: query
@@ -740,6 +788,8 @@ paths:
       - Transactions
       summary: Get Transaction
       operationId: get_transaction_api_v1_transactions__tx_id__get
+      security:
+      - HTTPBearer: []
       parameters:
       - name: tx_id
         in: path
@@ -766,6 +816,8 @@ paths:
       - Transactions
       summary: Create Transaction
       operationId: create_transaction_api_v1_orders__order_id__transactions_post
+      security:
+      - HTTPBearer: []
       parameters:
       - name: order_id
         in: path
@@ -798,6 +850,8 @@ paths:
       - Transactions
       summary: Update Transaction Status
       operationId: update_transaction_status_api_v1_transactions__tx_id__status_patch
+      security:
+      - HTTPBearer: []
       parameters:
       - name: tx_id
         in: path
@@ -836,12 +890,16 @@ paths:
           content:
             application/json:
               schema: {}
+      security:
+      - HTTPBearer: []
   /api/v1/users/{user_id}:
     get:
       tags:
       - Users
       summary: Get User
       operationId: get_user_api_v1_users__user_id__get
+      security:
+      - HTTPBearer: []
       parameters:
       - name: user_id
         in: path
@@ -867,6 +925,8 @@ paths:
       - Users
       summary: Update User
       operationId: update_user_api_v1_users__user_id__patch
+      security:
+      - HTTPBearer: []
       parameters:
       - name: user_id
         in: path
@@ -899,6 +959,8 @@ paths:
       - Invoices
       summary: List Invoices
       operationId: list_invoices_api_v1_invoices_get
+      security:
+      - HTTPBearer: []
       parameters:
       - name: type
         in: query
@@ -959,6 +1021,8 @@ paths:
       - Invoices
       summary: Create Invoice
       operationId: create_invoice_api_v1_invoices_post
+      security:
+      - HTTPBearer: []
       requestBody:
         required: true
         content:
@@ -983,6 +1047,8 @@ paths:
       - Invoices
       summary: Get Invoice
       operationId: get_invoice_api_v1_invoices__invoice_id__get
+      security:
+      - HTTPBearer: []
       parameters:
       - name: invoice_id
         in: path
@@ -1009,6 +1075,8 @@ paths:
       - Reports
       summary: Report Stock Movements
       operationId: report_stock_movements_api_v1_reports_stock_movements_get
+      security:
+      - HTTPBearer: []
       parameters:
       - name: dateFrom
         in: query
@@ -1463,3 +1531,7 @@ components:
       - msg
       - type
       title: ValidationError
+  securitySchemes:
+    HTTPBearer:
+      type: http
+      scheme: bearer

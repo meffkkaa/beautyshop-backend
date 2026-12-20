@@ -21,9 +21,22 @@ def export_openapi_yaml(application: FastAPI) -> None:
     print("openapi.yaml успешно создан!")
 
 
+def init_db_if_needed() -> None:
+    from app.db import get_conn
+    with get_conn() as conn:
+        with conn.cursor() as cur:
+            cur.execute("SELECT to_regclass('public.accounts') AS tbl")
+            if cur.fetchone()["tbl"] is None:
+                for sql_file in ("database/02_schema.sql", "database/03_data.sql"):
+                    with open(sql_file, "r", encoding="utf-8") as sf:
+                        cur.execute(sf.read())
+                conn.commit()
+                print("База данных успешно инициализирована!")
+
 @asynccontextmanager
 async def lifespan(application: FastAPI):
     pool.open()
+    init_db_if_needed()
     export_openapi_yaml(application)
     yield
     pool.close()
